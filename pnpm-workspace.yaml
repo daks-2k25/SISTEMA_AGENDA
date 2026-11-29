@@ -15,3 +15,10 @@ allowBuilds:
   esbuild: true
   sharp: true
   unrs-resolver: true
+
+# A Vercel não aceita require() de módulo ESM. O @fastify/middie >= 9.3.7 (dependência do
+# @nestjs/platform-fastify) passou a usar path-to-regexp 9, que é só ESM, e a API caía com
+# ERR_REQUIRE_ESM. A 9.3.6 usa path-to-regexp 8 (CommonJS). O app não registra middlewares
+# do Fastify (a proteção é feita pelos guards do Nest), então a troca não afeta segurança.
+overrides:
+  '@fastify/middie': 9.3.6
