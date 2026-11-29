@@ -6,7 +6,8 @@ const isProd = process.env.NODE_ENV === 'production';
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
+  // Em dev, SAMEORIGIN permite a prévia do login na moldura de iPhone; em produção, nada pode embutir o app.
+  { key: 'X-Frame-Options', value: isProd ? 'DENY' : 'SAMEORIGIN' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
