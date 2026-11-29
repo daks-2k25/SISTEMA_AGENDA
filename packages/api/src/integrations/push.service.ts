@@ -22,10 +22,15 @@ export class PushService {
   ) {
     const publicKey = this.config.get('VAPID_PUBLIC_KEY', { infer: true });
     const privateKey = this.config.get('VAPID_PRIVATE_KEY', { infer: true });
-    const subject = this.config.get('VAPID_SUBJECT', { infer: true }) ?? 'mailto:admin@example.com';
+    const subject = normalizeSubject(this.config.get('VAPID_SUBJECT', { infer: true }));
     if (publicKey && privateKey) {
-      webpush.setVapidDetails(subject, publicKey, privateKey);
-      this.configured = true;
+      // Config errada de lembretes NUNCA pode derrubar o app (login, agenda...): só desliga o push.
+      try {
+        webpush.setVapidDetails(subject, publicKey, privateKey);
+        this.configured = true;
+      } catch (err) {
+        this.logger.error(`Lembretes desativados: VAPID inválido (${(err as Error).message})`);
+      }
     }
   }
 
@@ -84,4 +89,13 @@ export class PushService {
     );
     return { sent, removed, failed };
   }
+}
+
+/** Aceita "email@x.com" (vira "mailto:email@x.com"), "mailto:..." ou "https://...". */
+export function normalizeSubject(value: string | undefined | null): string {
+  const v = (value ?? '').trim();
+  if (!v) return 'mailto:admin@example.com';
+  if (/^(mailto:|https:\/\/)/i.test(v)) return v;
+  if (/^[^@\s]+@[^@\s]+$/.test(v)) return `mailto:${v}`;
+  return v;
 }

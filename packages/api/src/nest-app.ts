@@ -7,8 +7,8 @@ import { AppModule } from './app.module.js';
 /**
  * Cria a app Nest UMA vez por instância (cache em globalThis).
  * - Em produção (Vercel), funções "quentes" reaproveitam a app: só o cold start paga o custo do bootstrap.
- * - Em dev, quando o Next recarrega este módulo (após o tsc --watch recompilar), a app antiga é
- *   descartada e uma nova é criada com o código atualizado.
+ * - Em dev, quando o Next recarrega este módulo (após o tsc --watch recompilar) ou o .env muda,
+ *   a app antiga é descartada e uma nova é criada com o código/variáveis atualizados.
  */
 const MODULE_INSTANCE = Math.random().toString(36).slice(2);
 
@@ -41,13 +41,23 @@ async function createApp(): Promise<NestFastifyApplication> {
   return app;
 }
 
+/** Em dev, a app também é recriada quando o .env muda (o Next recarrega o .env sozinho). */
+function envFingerprint() {
+  return Object.keys(process.env)
+    .filter((k) => /^(DATABASE_URL|DIRECT_URL|JWT_SECRET|ADMIN_|CALENDAR_|VAPID_|CRON_|SHORTCUTS_)/.test(k))
+    .sort()
+    .map((k) => `${k}=${process.env[k]}`)
+    .join('\n');
+}
+
 export function getNestApp(): Promise<NestFastifyApplication> {
   const cached = g.__nestApp;
   const isProd = process.env.NODE_ENV === 'production';
-  if (cached && (isProd || cached.instance === MODULE_INSTANCE)) return cached.promise;
+  const instance = isProd ? MODULE_INSTANCE : `${MODULE_INSTANCE}|${envFingerprint()}`;
+  if (cached && (isProd || cached.instance === instance)) return cached.promise;
 
   if (cached) {
-    // Dev: código novo -> fecha a app antiga.
+    // Dev: código ou .env novo -> fecha a app antiga.
     cached.promise.then((old) => old.close()).catch(() => undefined);
   }
   const promise = createApp().catch((err) => {
@@ -55,6 +65,6 @@ export function getNestApp(): Promise<NestFastifyApplication> {
     if (g.__nestApp?.promise === promise) g.__nestApp = undefined;
     throw err;
   });
-  g.__nestApp = { instance: MODULE_INSTANCE, promise };
+  g.__nestApp = { instance, promise };
   return promise;
 }
