@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
+import * as pdfkitModule from 'pdfkit';
+import Helvetica from 'pdfkit/standard-fonts/Helvetica';
+import HelveticaBold from 'pdfkit/standard-fonts/HelveticaBold';
 import {
   APPOINTMENT_STATUS_LABEL,
   EXPENSE_CATEGORY_LABEL,
@@ -10,6 +13,14 @@ import {
   type ISODate,
 } from '@app/shared';
 import { FinanceService } from './finance.service.js';
+
+/*
+ * pdfkit >= 0.20: quando importado como ESM (nosso caso), o Node usa a build "browser",
+ * que só conhece as fontes padrão registradas explicitamente. Registramos as que o
+ * relatório usa. (Sem isso: 'Standard font "Helvetica" is not registered'.)
+ */
+const { registerStdFonts } = pdfkitModule as unknown as { registerStdFonts?: (...fonts: unknown[]) => void };
+registerStdFonts?.(Helvetica, HelveticaBold);
 
 function csvField(value: string | number | null | undefined): string {
   const s = value === null || value === undefined ? '' : String(value);

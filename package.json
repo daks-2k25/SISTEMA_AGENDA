@@ -21,7 +21,8 @@
     "db:local": "pnpm --filter @app/api db:local",
     "hash-password": "pnpm --filter @app/api hash-password",
     "set-password": "pnpm --filter @app/api set-password",
-    "gen-vapid": "pnpm --filter @app/api gen-vapid"
+    "gen-vapid": "pnpm --filter @app/api gen-vapid",
+    "check:esm": "pnpm --filter @app/api check:esm"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
