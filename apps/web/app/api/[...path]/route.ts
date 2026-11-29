@@ -3,8 +3,6 @@
  * Toda requisição /api/* é repassada para a app Nest (Fastify) via `fastify.inject`,
  * no mesmo processo e no mesmo domínio (sem CORS, sem rewrites).
  */
-import { getNestApp } from '@app/api';
-
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -21,8 +19,25 @@ const HOP_BY_HOP = new Set([
   'content-length',
 ]);
 
+/**
+ * Motivo resumido de uma falha ao subir a API, sem segredos (endereços de banco e tokens
+ * são mascarados). Só é mostrado em /api/health, para diagnosticar o deploy sem abrir logs.
+ */
+function safeReason(err: unknown): string {
+  const e = err as { code?: string; message?: string; name?: string };
+  const first = String(e?.message ?? err).split('\n').slice(0, 3).join(' | ');
+  const masked = first
+    .replace(/postgres(ql)?:\/\/\S+/gi, 'postgresql://***')
+    .replace(/[A-Za-z0-9_-]{32,}/g, '***');
+  return [e?.code, e?.name, masked].filter(Boolean).join(': ').slice(0, 400);
+}
+
 async function handler(request: Request): Promise<Response> {
+  const isHealth = new URL(request.url).pathname === '/api/health';
   try {
+    // Import dinâmico: se carregar a API falhar (pacote faltando, versão do Node...),
+    // o erro cai no catch abaixo em vez de derrubar a rota com um 500 vazio.
+    const { getNestApp } = await import('@app/api');
     const app = await getNestApp();
     const fastify = app.getHttpAdapter().getInstance();
     const url = new URL(request.url);
@@ -63,7 +78,11 @@ async function handler(request: Request): Promise<Response> {
   } catch (err) {
     console.error('[api] erro na ponte Next -> Nest', err);
     return Response.json(
-      { statusCode: 500, message: 'O servidor teve um problema. Tente de novo em instantes.' },
+      {
+        statusCode: 500,
+        message: 'O servidor teve um problema. Tente de novo em instantes.',
+        ...(isHealth ? { status: 'erro', node: process.version, motivo: safeReason(err) } : {}),
+      },
       { status: 500 },
     );
   }
