@@ -1,0 +1,17 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Layout "flat" (como o npm): o Next resolve os pacotes externos do Nest/Prisma
+# a partir de apps/web tanto local quanto na Vercel.
+nodeLinker: hoisted
+autoInstallPeers: true
+strictPeerDependencies: false
+
+allowBuilds:
+  prisma: true
+  '@prisma/engines': true
+  '@prisma/client': true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true

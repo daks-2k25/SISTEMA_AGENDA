@@ -1,0 +1,176 @@
+// Schema do Sistema da Diarista (Prisma 7 + driver adapter pg)
+// Datas: @db.Date (yyyy-MM-dd, fuso America/Sao_Paulo). Horários: "HH:mm". Dinheiro: centavos (Int).
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+  generatedFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AppointmentStatus {
+  AGENDADO
+  FEITO
+  CANCELADO
+}
+
+enum PaymentStatus {
+  PENDENTE
+  PAGO
+}
+
+enum PaymentMethod {
+  PIX
+  DINHEIRO
+  TRANSFERENCIA
+  OUTRO
+}
+
+enum ExpenseCategory {
+  GASOLINA
+  PRODUTOS
+  ALIMENTACAO
+  TRANSPORTE
+  OUTROS
+}
+
+model Client {
+  id           String         @id @default(cuid())
+  name         String
+  phone        String?
+  address      String?
+  notes        String?
+  active       Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  rules        ScheduleRule[]
+  appointments Appointment[]
+
+  @@index([name])
+}
+
+model ScheduleRule {
+  id            String        @id @default(cuid())
+  clientId      String
+  client        Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  /// 0 = domingo … 6 = sábado
+  weekday       Int
+  /// 1 = toda semana, 2 = a cada 15 dias
+  intervalWeeks Int           @default(1)
+  /// Define a paridade quinzenal (uma data em que ela vai)
+  anchorDate    DateTime      @db.Date
+  /// "HH:mm"
+  startTime     String        @default("08:00")
+  priceCents    Int           @default(0)
+  startDate     DateTime      @db.Date
+  endDate       DateTime?     @db.Date
+  active        Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  extras        RuleExtra[]
+  appointments  Appointment[]
+
+  @@index([clientId])
+}
+
+model RuleExtra {
+  id          String       @id @default(cuid())
+  ruleId      String
+  rule        ScheduleRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  description String
+  priceCents  Int          @default(0)
+
+  @@index([ruleId])
+}
+
+model Appointment {
+  id               String             @id @default(cuid())
+  clientId         String
+  client           Client             @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  ruleId           String?
+  rule             ScheduleRule?      @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  date             DateTime           @db.Date
+  /// "HH:mm"
+  startTime        String
+  /// Data prevista pela regra (mantida ao reagendar)
+  originalDate     DateTime?          @db.Date
+  status           AppointmentStatus  @default(AGENDADO)
+  modifiedManually Boolean            @default(false)
+  /// Snapshot do valor da diária (não muda se a regra mudar)
+  priceCents       Int                @default(0)
+  paymentStatus    PaymentStatus      @default(PENDENTE)
+  paymentMethod    PaymentMethod?
+  paidAt           DateTime?          @db.Date
+  notes            String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  extras           AppointmentExtra[]
+
+  @@unique([ruleId, originalDate])
+  @@index([date])
+  @@index([clientId])
+  @@index([status, paymentStatus])
+}
+
+model AppointmentExtra {
+  id            String      @id @default(cuid())
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  description   String
+  priceCents    Int         @default(0)
+
+  @@index([appointmentId])
+}
+
+model Expense {
+  id          String          @id @default(cuid())
+  category    ExpenseCategory
+  date        DateTime        @db.Date
+  description String?
+  amountCents Int
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([date])
+}
+
+model TimeOff {
+  id        String   @id @default(cuid())
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([startDate, endDate])
+}
+
+model Holiday {
+  date DateTime @id @db.Date
+  name String
+  type String   @default("national")
+  year Int
+
+  @@index([year])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+}
+
+/// Estado interno (ex.: generatedUntil = até onde os atendimentos já foram gerados)
+model AppState {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

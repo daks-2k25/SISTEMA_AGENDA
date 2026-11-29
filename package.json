@@ -1,0 +1,34 @@
+{
+  "name": "agenda-diarista",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build:packages": "pnpm --filter @app/shared build && pnpm --filter @app/api build",
+    "dev": "pnpm build:packages && concurrently -k -n shared,api,web -c magenta,yellow,cyan \"pnpm --filter @app/shared dev\" \"pnpm --filter @app/api dev\" \"pnpm --filter @app/web dev\"",
+    "build": "pnpm --filter @app/web build",
+    "start": "pnpm --filter @app/web start",
+    "test": "pnpm --filter @app/api test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck",
+    "db:migrate": "pnpm --filter @app/api db:migrate",
+    "db:deploy": "pnpm --filter @app/api db:deploy",
+    "db:seed": "pnpm --filter @app/api db:seed",
+    "db:seed-demo": "pnpm --filter @app/api db:seed-demo",
+    "db:local": "pnpm --filter @app/api db:local",
+    "hash-password": "pnpm --filter @app/api hash-password",
+    "gen-vapid": "pnpm --filter @app/api gen-vapid"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^9.39.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.6.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.46.0"
+  }
+}

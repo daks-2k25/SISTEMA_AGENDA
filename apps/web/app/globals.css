@@ -1,0 +1,197 @@
+@import 'tailwindcss';
+
+/*
+ * TOKENS DE DESIGN — o visual inteiro sai daqui.
+ * Referência: cinza suave + vidro translúcido + pílulas escuras, nas cores dela:
+ * Rosa = primária/acentos · Marrom = secundária (o "preto" dos botões é um marrom bem escuro) · Cinza = neutros
+ */
+:root {
+  --background: #e9e7e8;
+  --background-2: #dfdcde;
+  --foreground: #1b1517;
+
+  --card: #f7f6f6;
+  --card-foreground: #1b1517;
+  /* borda clara dos elementos "de vidro" */
+  --edge: rgba(255, 255, 255, 0.85);
+
+  --primary: #d6457a;
+  --primary-hover: #c03a6b;
+  --primary-foreground: #ffffff;
+  --primary-soft: #f5dbe5;
+
+  --secondary: #7a4b33;
+  --secondary-hover: #663e2a;
+  --secondary-foreground: #ffffff;
+  --secondary-soft: #ebdfd8;
+
+  /* "tinta": marrom quase preto dos botões principais e do cartão de destaque */
+  --ink: #231a17;
+  --ink-2: #3b2c27;
+  --ink-foreground: #faf5f3;
+
+  --muted: #dedadc;
+  --muted-foreground: #645d60;
+  /* segunda linha cinza dos títulos em duas cores */
+  --title-muted: #8a8285;
+  --border: #d6d1d3;
+  --input: #cfc9cc;
+  --ring: #d6457a;
+
+  --success: #2b7d50;
+  --success-soft: #dcefe3;
+  --warning: #a8620a;
+  --warning-soft: #f7ead6;
+  --danger: #b93636;
+  --danger-soft: #f6dede;
+
+  /* Gráficos (validados para daltonismo): recebido x gastos */
+  --chart-1: #d6457a;
+  --chart-2: #a0622e;
+  --chart-grid: #dcd8da;
+
+  --radius: 1.25rem;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --nav-height: 4.25rem;
+  --nav-gap: 0.625rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-edge: var(--edge);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-title-muted: var(--title-muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --radius-sm: calc(var(--radius) - 0.5rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+
+  --font-sans: var(--font-geist), -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    /* 16px+ evita o zoom automático do iOS ao focar inputs */
+    font-size: 17px;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--background);
+  }
+  body {
+    /* cinza suave com um leve degradê, como na referência */
+    background: linear-gradient(180deg, var(--background) 0%, var(--background-2) 100%) fixed;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+    letter-spacing: -0.005em;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.025em;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    font-size: max(16px, 1rem);
+  }
+  input[type='date'],
+  input[type='time'] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 3rem;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+
+@layer components {
+  /* Vidro translúcido: cartões, menu e pílulas claras */
+  .glass {
+    background: rgba(250, 249, 249, 0.62);
+    border: 1px solid var(--edge);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.7) inset,
+      0 10px 30px -18px rgba(35, 26, 23, 0.35);
+  }
+  /* Cartão escuro de destaque (o "aparelho" da referência), com brilho rosa */
+  .hero-ink {
+    color: var(--ink-foreground);
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(214, 69, 122, 0.38) 0%, rgba(214, 69, 122, 0) 55%),
+      radial-gradient(90% 70% at 0% 100%, rgba(160, 98, 46, 0.32) 0%, rgba(160, 98, 46, 0) 60%),
+      linear-gradient(160deg, var(--ink-2) 0%, var(--ink) 55%, #150f0d 100%);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.12) inset,
+      0 22px 40px -22px rgba(35, 26, 23, 0.75);
+  }
+  /* grade fininha, como a tela do aparelho */
+  .hero-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, black 0%, transparent 85%);
+  }
+}
+
+@layer utilities {
+  .pt-safe {
+    padding-top: var(--safe-top);
+  }
+  .pb-safe {
+    padding-bottom: var(--safe-bottom);
+  }
+  .pb-nav {
+    padding-bottom: calc(var(--nav-height) + var(--nav-gap) + var(--safe-bottom) + 1.75rem);
+  }
+  .bottom-nav-offset {
+    bottom: calc(var(--nav-height) + var(--nav-gap) + var(--safe-bottom) + 0.875rem);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}

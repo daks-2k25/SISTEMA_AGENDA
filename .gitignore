@@ -1,0 +1,15 @@
+node_modules
+dist
+.next
+.vercel
+*.tsbuildinfo
+.env
+.env.local
+.env*.local
+packages/api/src/generated
+.pglite
+coverage
+*.log
+
+# material de referência de design (não vai para o repositório)
+referencia/
