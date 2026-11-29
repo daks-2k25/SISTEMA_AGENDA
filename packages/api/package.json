@@ -24,6 +24,7 @@
     "db:seed-demo": "tsx prisma/seed-demo.ts",
     "db:local": "node scripts/local-db.mjs",
     "hash-password": "node scripts/hash-password.mjs",
+    "set-password": "node scripts/set-password.mjs",
     "gen-vapid": "node scripts/gen-vapid.mjs"
   },
   "dependencies": {

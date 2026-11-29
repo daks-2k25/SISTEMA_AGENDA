@@ -28,7 +28,8 @@ cp apps/web/.env.example apps/web/.env
 Preencha `apps/web/.env` (é o **único** arquivo de variáveis). Para gerar os valores:
 
 ```bash
-pnpm hash-password                 # hash da senha do login (ADMIN_PASSWORD_HASH)
+pnpm set-password                  # e-mail + senha do login: grava direto no .env e mostra o valor p/ Vercel
+pnpm hash-password                 # (alternativa) só gera o hash para você copiar
 pnpm gen-vapid                     # chaves VAPID + sugestões de JWT_SECRET, CALENDAR_TOKEN, CRON_SECRET, SHORTCUTS_API_KEY
 ```
 
@@ -145,7 +146,7 @@ pnpm db:seed
 - [ ] Em "Mais › Calendário do iPhone" → assinar o calendário
 - [ ] Em "Mais › Siri" → criar os atalhos ([docs/ATALHOS.md](docs/ATALHOS.md))
 
-> Para trocar a senha: rode `pnpm hash-password`, atualize `ADMIN_PASSWORD_HASH` na Vercel e faça **Redeploy**.
+> Para trocar a senha: rode `pnpm set-password` (grava no `.env` e confere), cole o `ADMIN_PASSWORD_HASH` que ele mostra na Vercel e faça **Redeploy**.
 
 ---
 

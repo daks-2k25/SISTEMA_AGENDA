@@ -20,6 +20,7 @@
     "db:seed-demo": "pnpm --filter @app/api db:seed-demo",
     "db:local": "pnpm --filter @app/api db:local",
     "hash-password": "pnpm --filter @app/api hash-password",
+    "set-password": "pnpm --filter @app/api set-password",
     "gen-vapid": "pnpm --filter @app/api gen-vapid"
   },
   "devDependencies": {
